@@ -1,0 +1,251 @@
+/* ==========================================================
+   admin.css — gaya khusus halaman login & dashboard admin
+   Menggunakan token warna dari style.css
+   ========================================================== */
+
+.admin-auth-wrap {
+  min-height: calc(100vh - 200px);
+  display: grid;
+  place-items: center;
+  padding: 48px 20px;
+}
+
+.admin-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 32px;
+}
+
+.admin-card h1 {
+  font-family: var(--display);
+  font-size: 1.75rem;
+  margin: 0 0 6px;
+}
+
+.admin-card .sub {
+  margin: 0 0 24px;
+  color: var(--text2);
+  font-size: 0.95rem;
+}
+
+.admin-field {
+  margin-bottom: 16px;
+}
+
+.admin-field label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text2);
+  margin-bottom: 6px;
+}
+
+.admin-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.admin-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 0.95rem;
+  transition: border-color 0.2s;
+}
+
+.admin-field input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.admin-toggle-pw {
+  position: absolute;
+  right: 10px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-family: var(--body);
+  padding: 4px 6px;
+}
+
+.admin-toggle-pw:hover {
+  color: var(--text);
+}
+
+.admin-error {
+  display: none;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #e0472f;
+  background: rgba(224, 71, 47, 0.12);
+  color: #ff7a66;
+  font-size: 0.88rem;
+}
+
+.admin-error.show {
+  display: block;
+}
+
+.admin-submit {
+  width: 100%;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--onc);
+  font-family: var(--body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.admin-submit:hover {
+  background: var(--accent-h);
+}
+
+.admin-back {
+  display: inline-block;
+  margin-top: 18px;
+  color: var(--text2);
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+
+.admin-back:hover {
+  color: var(--accent-h);
+}
+
+/* Dashboard */
+.dash-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.dash-head h2 {
+  margin: 0 0 4px;
+}
+
+.dash-user {
+  color: var(--text2);
+  font-size: 0.92rem;
+  margin: 0;
+}
+
+.dash-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-logout {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.btn-logout:hover {
+  border-color: #ff7a66;
+  color: #ff7a66;
+}
+
+.dash-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.stat-card .label {
+  font-size: 0.85rem;
+  color: var(--text2);
+  margin-bottom: 8px;
+}
+
+.stat-card .value {
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--accent-h);
+}
+
+.dash-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.dash-panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.dash-panel h3 {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  margin: 0 0 14px;
+}
+
+.dash-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dash-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.dash-list .title {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.dash-list .meta {
+  color: var(--muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Admin Dashboard — Graciella Chelsea Lu</title>
+    <script>
+      try {
+        if (sessionStorage.getItem("chelsea_admin_auth") !== "true") {
+          window.location.replace("admin-login.html");
+        }
+        var t = localStorage.getItem("theme");
+        if (t) document.documentElement.dataset.theme = t;
+      } catch (e) {
+        window.location.replace("admin-login.html");
+      }
+    </script>
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/responsive.css" />
+    <link rel="stylesheet" href="../css/admin.css" />
+  </head>
+  <body data-base="../" data-admin-page="dashboard">
+    <nav>
+      <div class="wrap">
+        <a class="logo" href="../index.html">chelsea<i>.</i></a>
+        <ul id="menu">
+          <li><a data-p="home" href="../index.html">Home</a></li>
+          <li><a data-p="experience" href="experience.html">Experience</a></li>
+          <li><a data-p="projects" href="projects.html">Projects</a></li>
+          <li>
+            <a data-p="certificates" href="certificates.html">Certificates</a>
+          </li>
+          <li><a data-p="admin" href="admin.html">Admin</a></li>
+        </ul>
+        <div class="r">
+          <button
+            class="ic"
+            id="th"
+            aria-label="Ganti mode terang/gelap"
+          ></button
+          ><button
+            class="ic bg"
+            id="bg"
+            aria-label="Buka menu"
+            aria-expanded="false"
+            aria-controls="menu"
+          >
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="page" data-p="admin">
+      <section>
+        <div class="wrap">
+          <div class="dash-head">
+            <div>
+              <h2>Admin Dashboard</h2>
+              <p class="dash-user">
+                Masuk sebagai <strong id="adminUser">chelAdmin@gmail.com</strong>
+              </p>
+            </div>
+            <div class="dash-actions">
+              <a class="btn g" href="../index.html">Lihat Portfolio</a>
+              <button type="button" class="btn-logout" id="logoutBtn">
+                Logout
+              </button>
+            </div>
+          </div>
+
+          <div class="dash-stats">
+            <div class="stat-card">
+              <div class="label">Total Experience</div>
+              <div class="value" id="statExp">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Total Projects</div>
+              <div class="value" id="statPrj">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Total Certificates</div>
+              <div class="value" id="statCert">0</div>
+            </div>
+          </div>
+
+          <div class="dash-panels">
+            <div class="dash-panel">
+              <h3>Experience Terbaru</h3>
+              <ul class="dash-list" id="recentExp"></ul>
+            </div>
+            <div class="dash-panel">
+              <h3>Projects Terbaru</h3>
+              <ul class="dash-list" id="recentPrj"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="soc">
+          <a href="mailto:chelsea.lu.cl@gmail.com">Email</a>
+          <a
+            href="https://www.linkedin.com/in/graciella-chelsea-lu-a551a3350/"
+            target="_blank"
+            rel="noopener"
+            >LinkedIn</a
+          >
+          <a href="https://github.com/Grcllch02" target="_blank" rel="noopener"
+            >GitHub</a
+          >
+          <a href="https://instagram.com/grcll_ch" target="_blank" rel="noopener"
+            >Instagram</a
+          >
+        </div>
+        © 2026 Graciella Chelsea Lu
+      </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+    <script src="../js/admin.js"></script>
+  </body>
+</html>
