@@ -10,12 +10,12 @@
     <script>
       try {
         if (sessionStorage.getItem("chelsea_admin_auth") !== "true") {
-          window.location.replace("admin-login.html");
+          window.location.replace("../loginadmin/");
         }
         var t = localStorage.getItem("theme");
         if (t) document.documentElement.dataset.theme = t;
       } catch (e) {
-        window.location.replace("admin-login.html");
+        window.location.replace("../loginadmin/");
       }
     </script>
     <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg" />
@@ -38,7 +38,6 @@
           <li>
             <a data-p="certificates" href="certificates.html">Certificates</a>
           </li>
-          <li><a data-p="admin" href="admin.html">Admin</a></li>
         </ul>
         <div class="r">
           <button

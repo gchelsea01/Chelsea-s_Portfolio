@@ -11,7 +11,7 @@
 
   if (page === "login") {
     if (sessionStorage.getItem(AUTH_KEY) === "true") {
-      window.location.replace("admin.html");
+      window.location.replace("../pages/admin.html");
       return;
     }
 
@@ -38,7 +38,7 @@
         if (username === VALID_USER && password === VALID_PASS) {
           sessionStorage.setItem(AUTH_KEY, "true");
           sessionStorage.setItem(USER_KEY, username);
-          window.location.href = "admin.html";
+          window.location.href = "../pages/admin.html";
         } else {
           errorBox.textContent = "Username atau password salah.";
           errorBox.classList.add("show");
@@ -51,7 +51,7 @@
 
   if (page === "dashboard") {
     if (sessionStorage.getItem(AUTH_KEY) !== "true") {
-      window.location.replace("admin-login.html");
+      window.location.replace("../loginadmin/");
       return;
     }
 
@@ -65,7 +65,7 @@
       logoutBtn.addEventListener("click", () => {
         sessionStorage.removeItem(AUTH_KEY);
         sessionStorage.removeItem(USER_KEY);
-        window.location.href = "admin-login.html";
+        window.location.href = "../loginadmin/";
       });
     }
 
