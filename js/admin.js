@@ -40,6 +40,12 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ username, password }),
           });
+          const ct = res.headers.get("content-type") || "";
+          if (!ct.includes("application/json")) {
+            throw new Error(
+              "API tidak ditemukan. Pastikan server berjalan (`npm start`) dan buka lewat http://localhost:3000/loginadmin/ (bukan Live Server)."
+            );
+          }
           const data = await res.json();
           if (!res.ok) {
             throw new Error(data.error || "Login gagal.");
