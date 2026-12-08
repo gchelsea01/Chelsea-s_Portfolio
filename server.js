@@ -8,6 +8,7 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const ADMIN_USER = process.env.ADMIN_USER || "chelAdmin@gmail.com";
 const ADMIN_PASS = process.env.ADMIN_PASS || "Chelsea3002";
+const AUTH_SECRET = process.env.AUTH_SECRET || `${ADMIN_USER}:${ADMIN_PASS}:chelsea-secret`;
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST || "127.0.0.1",
@@ -15,6 +16,7 @@ const pool = mysql.createPool({
   user: process.env.DB_USER || "root",
   password: process.env.DB_PASS || "",
   database: process.env.DB_NAME || "chelsea_portfolio",
+  ssl: process.env.DB_SSL === "true" ? { rejectUnauthorized: false } : undefined,
   waitForConnections: true,
   connectionLimit: 10,
 });
@@ -39,8 +41,27 @@ pool
     console.warn("Init experience_images warning:", err.message);
   });
 
-// Token sesi admin sederhana di memori server
-const activeTokens = new Set();
+// Token HMAC stateless agar tetap valid di Vercel Serverless
+function signToken(username) {
+  const exp = Date.now() + 1000 * 60 * 60 * 24 * 7; // 7 hari
+  const payload = Buffer.from(JSON.stringify({ u: username, exp })).toString("base64url");
+  const sig = crypto.createHmac("sha256", AUTH_SECRET).update(payload).digest("base64url");
+  return `${payload}.${sig}`;
+}
+
+function verifyToken(token) {
+  if (!token || !token.includes(".")) return null;
+  const [payload, sig] = token.split(".");
+  const expected = crypto.createHmac("sha256", AUTH_SECRET).update(payload).digest("base64url");
+  if (sig !== expected) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    if (!data.exp || Date.now() > data.exp) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname)));
@@ -48,7 +69,7 @@ app.use(express.static(path.join(__dirname)));
 function requireAuth(req, res, next) {
   const auth = req.headers.authorization || "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
-  if (!token || !activeTokens.has(token)) {
+  if (!verifyToken(token)) {
     return res.status(401).json({ error: "Unauthorized. Silakan login ulang." });
   }
   next();
@@ -58,17 +79,13 @@ function requireAuth(req, res, next) {
 app.post("/api/auth/login", (req, res) => {
   const { username, password } = req.body || {};
   if (username === ADMIN_USER && password === ADMIN_PASS) {
-    const token = crypto.randomBytes(24).toString("hex");
-    activeTokens.add(token);
+    const token = signToken(username);
     return res.json({ token, username });
   }
   return res.status(401).json({ error: "Username atau password salah." });
 });
 
-app.post("/api/auth/logout", (req, res) => {
-  const auth = req.headers.authorization || "";
-  const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
-  if (token) activeTokens.delete(token);
+app.post("/api/auth/logout", (_req, res) => {
   res.json({ ok: true });
 });
 
@@ -411,7 +428,11 @@ app.delete("/api/tools-soft-skills/:id", requireAuth, async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`Server berjalan di http://localhost:${PORT}`);
-  console.log(`Admin login: http://localhost:${PORT}/loginadmin/`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Server berjalan di http://localhost:${PORT}`);
+    console.log(`Admin login: http://localhost:${PORT}/loginadmin/`);
+  });
+}
+
+module.exports = app;
