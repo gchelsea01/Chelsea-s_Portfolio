@@ -267,16 +267,26 @@ const CC = [
   "--c-intern",
   "--c-video",
 ];
-const imgSrc = (v) => (/^(data:|https?:|\/)/.test(v) ? v : BASE + v);
-const ph = (k) =>
-  `<div class="ph">${IMG[k] ? `<img src="${imgSrc(IMG[k])}" alt="">` : "<span>Foto</span>"}</div>`;
+const imgSrc = (v) => {
+  if (!v) return "";
+  const gh = v.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/i);
+  if (gh) return `https://raw.githubusercontent.com/${gh[1]}/${gh[2]}/${gh[3]}`;
+  return /^(data:|https?:|\/)/.test(v) ? v : BASE + v;
+};
+const ph = (k, url) => {
+  const src = url || IMG[k];
+  return `<div class="ph">${src ? `<img src="${imgSrc(src)}" alt="">` : "<span>Foto</span>"}</div>`;
+};
 const E = (i) => {
   const [k, t, d, y] = EXP[i];
   return `<article class="item" data-k="${k}" style="--c:var(${CAT[k].c})"><div class="meta">${y}</div><div><span class="tag">${CAT[k].n}</span><h3>${t}</h3><p>${first(d)}</p><button class="see" data-t="e" data-i="${i}">See detail</button></div></article>`;
 };
 const P = (i) => {
-  const [k, t, r, d, st] = PRJ[i];
-  return `<article class="card ${k === "video" ? "soon" : ""}" data-k="${k}" style="--c:var(${CAT[k].c})"><div class="thumb"><em>${CAT[k].n}</em><span>${k === "video" ? "▶" : t[0]}</span></div><div class="body"><small>${r}</small><h3>${t}</h3><p>${first(d)}</p><div class="stack">${st.map((x) => `<i>${x}</i>`).join("")}</div><button class="see" data-t="p" data-i="${i}">See detail</button></div></article>`;
+  const [k, t, r, d, st, img] = PRJ[i];
+  const thumbInner = img
+    ? `<img src="${imgSrc(img)}" alt="${t}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0"><em>${CAT[k].n}</em>`
+    : `<em>${CAT[k].n}</em><span>${k === "video" ? "▶" : t[0]}</span>`;
+  return `<article class="card ${k === "video" ? "soon" : ""}" data-k="${k}" style="--c:var(${CAT[k].c})"><div class="thumb" style="position:relative;overflow:hidden">${thumbInner}</div><div class="body"><small>${r}</small><h3>${t}</h3><p>${first(d)}</p><div class="stack">${st.map((x) => `<i>${x}</i>`).join("")}</div><button class="see" data-t="p" data-i="${i}">See detail</button></div></article>`;
 };
 const first = (d) => {
   const m = d.match(/^.*?[.!?](?=\s|$)/);
@@ -289,23 +299,86 @@ const setHTML = (id, html) => {
 };
 
 /* ---------- 3. Render per halaman ---------- */
-setHTML(
-  "expH",
-  [5, 0, 3].map((i) => E(i)).join(""),
-); /* Home: experience pilihan */
-setHTML(
-  "prjH",
-  [0, 1, 2].map((i) => P(i)).join(""),
-); /* Home: project pilihan */
-setHTML("exp", all(EXP.length).map(E).join("")); /* pages/experience.html */
-setHTML("prj", all(PRJ.length).map(P).join("")); /* pages/projects.html */
-setHTML(
-  "certs",
-  CERT.map(
-    (c, i) =>
-      `<div class="fl" style="--c:var(${CC[i % CC.length]})"><div class="fi"><div class="cert front"><div class="ci">★</div><h3>${c}</h3><p>Penerbit · Tahun</p></div><div class="back">${ph("c" + i)}</div></div></div>`,
-  ).join(""),
-); /* pages/certificates.html */
+let EXP_FEAT = [5, 0, 3];
+let PRJ_FEAT = [0, 1, 2];
+let CERT_META = CERT.map((c) => ({ title: c, issuer: "Penerbit", year: "Tahun", image: "" }));
+
+function renderPortfolio() {
+  setHTML("expH", EXP_FEAT.filter((i) => EXP[i]).map((i) => E(i)).join(""));
+  setHTML("prjH", PRJ_FEAT.filter((i) => PRJ[i]).map((i) => P(i)).join(""));
+  setHTML("exp", all(EXP.length).map(E).join(""));
+  setHTML("prj", all(PRJ.length).map(P).join(""));
+  setHTML(
+    "certs",
+    CERT_META.map(
+      (c, i) =>
+        `<div class="fl" style="--c:var(${CC[i % CC.length]})"><div class="fi"><div class="cert front"><div class="ci">★</div><h3>${c.title}</h3><p>${c.issuer} · ${c.year}</p></div><div class="back">${ph("c" + i, c.image)}</div></div></div>`,
+    ).join(""),
+  );
+  document
+    .querySelectorAll(".exp,.grid,.certs")
+    .forEach((c) =>
+      [...c.children].forEach((x, i) =>
+        x.style.setProperty("--n", Math.min(i, 8)),
+      ),
+    );
+}
+
+renderPortfolio();
+
+const CAT_MAP = {
+  internship: "intern",
+  organisasi: "org",
+  volunteer: "vol",
+  video_editing: "video",
+};
+const mapCat = (k) => CAT_MAP[k] || k;
+
+fetch("/api/portfolio")
+  .then((r) => (r.ok ? r.json() : null))
+  .then((data) => {
+    if (!data) return;
+    if (Array.isArray(data.experiences)) {
+      EXP.length = 0;
+      EXP_FEAT = [];
+      data.experiences.forEach((e, idx) => {
+        EXP.push([mapCat(e.category), e.title, e.description, e.period || "", e.images || []]);
+        if (e.is_featured) EXP_FEAT.push(idx);
+      });
+      if (!EXP_FEAT.length) EXP_FEAT = EXP.slice(0, 3).map((_, i) => i);
+    }
+    if (Array.isArray(data.projects)) {
+      PRJ.length = 0;
+      PRJ_FEAT = [];
+      data.projects.forEach((p, idx) => {
+        PRJ.push([mapCat(p.category), p.title, p.role, p.description, p.stacks || [], p.image_url || "", p.project_url || ""]);
+        if (p.is_featured) PRJ_FEAT.push(idx);
+      });
+      if (!PRJ_FEAT.length) PRJ_FEAT = PRJ.slice(0, 3).map((_, i) => i);
+    }
+    if (Array.isArray(data.certificates)) {
+      CERT_META = data.certificates.map((c) => ({
+        title: c.title,
+        issuer: c.issuer || "Penerbit",
+        year: c.issued_year || "Tahun",
+        image: c.image_url || "",
+      }));
+    }
+    if (Array.isArray(data.technologies) && $("techChips")) {
+      $("techChips").innerHTML = data.technologies
+        .map((t) => `<span class="chip t">${t.name}</span>`)
+        .join("");
+    }
+    if (Array.isArray(data.toolsSoftSkills) && $("toolChips")) {
+      $("toolChips").innerHTML = data.toolsSoftSkills
+        .map((t) => `<span class="chip">${t.name}</span>`)
+        .join("");
+    }
+    renderPortfolio();
+  })
+  .catch(() => {
+    /* fallback ke data statis jika dibuka tanpa server */
+  });
 if ($("expF") && $("exp"))
   filters($("expF"), ["work", "intern", "org", "panitia", "vol"], (k) =>
     $("exp")
@@ -321,6 +394,8 @@ if ($("prjF") && $("prj"))
 
 /* ---------- 4. Popup "See detail" & flip kartu (touch) ---------- */
 const dlg = $("dlg");
+let dlgImgs = [];
+let dlgIdx = 0;
 document.addEventListener("click", (e) => {
   const b = e.target.closest(".see");
   if (b && dlg) {
@@ -329,17 +404,46 @@ document.addEventListener("click", (e) => {
       t,
       sub,
       desc,
-      st = "";
+      st = "",
+      media = "",
+      linkBtn = "";
     if (b.dataset.t === "e") {
-      [k, t, desc, sub] = EXP[i];
+      let imgs = [];
+      [k, t, desc, sub, imgs = []] = EXP[i];
+      dlgImgs = Array.isArray(imgs) ? imgs : [];
+      dlgIdx = 0;
+      if (dlgImgs.length) {
+        const nav = dlgImgs.length > 1
+          ? `<button type="button" data-dlg-prev style="position:absolute;left:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:rgba(0,0,0,.65);color:#fff;cursor:pointer">‹</button><button type="button" data-dlg-next style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:rgba(0,0,0,.65);color:#fff;cursor:pointer">›</button>`
+          : "";
+        media = `<div style="position:relative;margin-bottom:14px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)"><img id="dlgSlideImg" src="${imgSrc(dlgImgs[0])}" alt="${t}" style="width:100%;max-height:220px;object-fit:cover;display:block">${nav}<div id="dlgSlideCount" style="text-align:center;font-size:12px;color:var(--muted);padding:6px">1 / ${dlgImgs.length}</div></div>`;
+      }
     } else {
-      let a;
-      [k, t, sub, desc, a] = PRJ[i];
+      let a, img, purl;
+      [k, t, sub, desc, a, img, purl] = PRJ[i];
       st = `<div class="stack">${a.map((x) => `<i>${x}</i>`).join("")}</div>`;
+      if (img) {
+        media = `<div style="margin-bottom:14px;border-radius:12px;overflow:hidden;border:1px solid var(--line)"><img src="${imgSrc(img)}" alt="${t}" style="width:100%;max-height:220px;object-fit:cover;display:block"></div>`;
+      }
+      if (purl) {
+        linkBtn = `<a class="btn p" href="${purl}" target="_blank" rel="noopener" style="margin-right:8px">Lihat Project ↗</a>`;
+      }
     }
     dlg.style.setProperty("--c", `var(${CAT[k].c})`);
-    dlg.innerHTML = `<div class="in"><span class="tag" style="--c:var(${CAT[k].c})">${CAT[k].n}</span><h3>${t}</h3><div class="meta">${sub}</div><p>${desc}</p>${st}<div><button class="x" data-x>Tutup</button></div></div>`;
+    dlg.innerHTML = `<div class="in"><span class="tag" style="--c:var(${CAT[k].c})">${CAT[k].n}</span><h3>${t}</h3><div class="meta">${sub}</div>${media}<p>${desc}</p>${st}<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px">${linkBtn}<button class="x" data-x style="margin-top:0">Tutup</button></div></div>`;
     dlg.showModal();
+    return;
+  }
+  if (e.target.closest("[data-dlg-prev]") && dlgImgs.length) {
+    dlgIdx = (dlgIdx - 1 + dlgImgs.length) % dlgImgs.length;
+    $("dlgSlideImg").src = imgSrc(dlgImgs[dlgIdx]);
+    $("dlgSlideCount").textContent = `${dlgIdx + 1} / ${dlgImgs.length}`;
+    return;
+  }
+  if (e.target.closest("[data-dlg-next]") && dlgImgs.length) {
+    dlgIdx = (dlgIdx + 1) % dlgImgs.length;
+    $("dlgSlideImg").src = imgSrc(dlgImgs[dlgIdx]);
+    $("dlgSlideCount").textContent = `${dlgIdx + 1} / ${dlgImgs.length}`;
     return;
   }
   if (dlg && (e.target === dlg || e.target.closest("[data-x]"))) dlg.close();

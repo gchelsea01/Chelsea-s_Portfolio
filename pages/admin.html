@@ -6,10 +6,10 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <title>Admin Dashboard — Graciella Chelsea Lu</title>
+    <title>Admin — Graciella Chelsea Lu</title>
     <script>
       try {
-        if (sessionStorage.getItem("chelsea_admin_auth") !== "true") {
+        if (!sessionStorage.getItem("chelsea_admin_token")) {
           window.location.replace("../loginadmin/");
         }
         var t = localStorage.getItem("theme");
@@ -30,16 +30,17 @@
   <body data-base="../" data-admin-page="dashboard">
     <nav>
       <div class="wrap">
-        <a class="logo" href="../index.html">chelsea<i>.</i></a>
+        <a class="logo" href="#dashboard" data-nav="dashboard">admin<i>.</i></a>
         <ul id="menu">
-          <li><a data-p="home" href="../index.html">Home</a></li>
-          <li><a data-p="experience" href="experience.html">Experience</a></li>
-          <li><a data-p="projects" href="projects.html">Projects</a></li>
-          <li>
-            <a data-p="certificates" href="certificates.html">Certificates</a>
-          </li>
+          <li><a href="#dashboard" class="on" data-nav="dashboard">Dashboard</a></li>
+          <li><a href="#exp" data-nav="exp">Experience</a></li>
+          <li><a href="#prj" data-nav="prj">Projects</a></li>
+          <li><a href="#cert" data-nav="cert">Certificates</a></li>
+          <li><a href="#tech" data-nav="tech">Technologies</a></li>
+          <li><a href="#tool" data-nav="tool">Soft Skills</a></li>
         </ul>
         <div class="r">
+          <button type="button" class="btn-logout" id="logoutBtn">Logout</button>
           <button
             class="ic"
             id="th"
@@ -61,68 +62,418 @@
     <main class="page" data-p="admin">
       <section>
         <div class="wrap">
-          <div class="dash-head">
-            <div>
-              <h2>Admin Dashboard</h2>
-              <p class="dash-user">
-                Masuk sebagai <strong id="adminUser">chelAdmin@gmail.com</strong>
-              </p>
+          <div class="admin-alert" id="dashAlert" role="status"></div>
+
+          <!-- 1. DASHBOARD (hanya total data) -->
+          <div class="admin-view active" id="view-dashboard">
+            <div class="dash-head">
+              <div>
+                <h2>Dashboard</h2>
+                <p class="dash-user">
+                  Masuk sebagai <strong id="adminUser">chelAdmin@gmail.com</strong>
+                </p>
+              </div>
+              <a class="btn g" href="../index.html" target="_blank" rel="noopener">Lihat Website</a>
             </div>
-            <div class="dash-actions">
-              <a class="btn g" href="../index.html">Lihat Portfolio</a>
-              <button type="button" class="btn-logout" id="logoutBtn">
-                Logout
-              </button>
+
+            <div class="dash-stats">
+              <div class="stat-card">
+                <div class="label">Total Experience</div>
+                <div class="value" id="statExp">0</div>
+              </div>
+              <div class="stat-card">
+                <div class="label">Total Projects</div>
+                <div class="value" id="statPrj">0</div>
+              </div>
+              <div class="stat-card">
+                <div class="label">Total Certificates</div>
+                <div class="value" id="statCert">0</div>
+              </div>
+              <div class="stat-card">
+                <div class="label">Total Technologies</div>
+                <div class="value" id="statTech">0</div>
+              </div>
+              <div class="stat-card">
+                <div class="label">Total Tools &amp; Soft Skills</div>
+                <div class="value" id="statTool">0</div>
+              </div>
             </div>
           </div>
 
-          <div class="dash-stats">
-            <div class="stat-card">
-              <div class="label">Total Experience</div>
-              <div class="value" id="statExp">0</div>
+          <!-- 2. EXPERIENCE -->
+          <div class="admin-view" id="view-exp">
+            <div class="dash-head">
+              <div>
+                <h2>Experience</h2>
+                <p class="dash-user">Kelola data work, internship, organisasi, panitia, dan volunteer.</p>
+              </div>
             </div>
-            <div class="stat-card">
-              <div class="label">Total Projects</div>
-              <div class="value" id="statPrj">0</div>
+            <div class="table-toolbar">
+              <input type="search" class="toolbar-search" id="expSearch" placeholder="Cari judul atau deskripsi..." />
+              <select class="toolbar-filter" id="expFilter" aria-label="Filter kategori experience">
+                <option value="all">Semua Kategori</option>
+                <option value="work">Work</option>
+                <option value="internship">Internship</option>
+                <option value="organisasi">Organisasi</option>
+                <option value="panitia">Panitia</option>
+                <option value="volunteer">Volunteer</option>
+              </select>
+              <select class="toolbar-filter" id="expSort" aria-label="Urutkan periode experience">
+                <option value="default">Periode: Default</option>
+                <option value="newest">Periode: Terbaru → Terlama</option>
+                <option value="oldest">Periode: Terlama → Terbaru</option>
+              </select>
+              <button type="button" class="btn-add" id="expAddBtn">+ Add Experience</button>
             </div>
-            <div class="stat-card">
-              <div class="label">Total Certificates</div>
-              <div class="value" id="statCert">0</div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Kategori</th>
+                    <th>Judul / Posisi</th>
+                    <th>Periode</th>
+                    <th>Foto</th>
+                    <th>Home</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="expTbody"></tbody>
+              </table>
             </div>
           </div>
 
-          <div class="dash-panels">
-            <div class="dash-panel">
-              <h3>Experience Terbaru</h3>
-              <ul class="dash-list" id="recentExp"></ul>
+          <!-- 3. PROJECTS -->
+          <div class="admin-view" id="view-prj">
+            <div class="dash-head">
+              <div>
+                <h2>Projects</h2>
+                <p class="dash-user">Kelola data project IT dan Video Editing.</p>
+              </div>
             </div>
-            <div class="dash-panel">
-              <h3>Projects Terbaru</h3>
-              <ul class="dash-list" id="recentPrj"></ul>
+            <div class="table-toolbar">
+              <input type="search" class="toolbar-search" id="prjSearch" placeholder="Cari judul, role, atau stack..." />
+              <select class="toolbar-filter" id="prjFilter" aria-label="Filter kategori project">
+                <option value="all">Semua Kategori</option>
+                <option value="it">IT</option>
+                <option value="video_editing">Video Editing</option>
+              </select>
+              <button type="button" class="btn-add" id="prjAddBtn">+ Add Project</button>
+            </div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Kategori</th>
+                    <th>Judul Project</th>
+                    <th>Role</th>
+                    <th>Tech Stack</th>
+                    <th>Gambar</th>
+                    <th>Link</th>
+                    <th>Home</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="prjTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 4. CERTIFICATES -->
+          <div class="admin-view" id="view-cert">
+            <div class="dash-head">
+              <div>
+                <h2>Certificates</h2>
+                <p class="dash-user">Kelola data sertifikat dan penghargaan.</p>
+              </div>
+            </div>
+            <div class="table-toolbar">
+              <input type="search" class="toolbar-search" id="certSearch" placeholder="Cari judul atau penerbit..." />
+              <select class="toolbar-filter" id="certFilter" aria-label="Filter tahun sertifikat">
+                <option value="all">Semua Tahun</option>
+              </select>
+              <button type="button" class="btn-add" id="certAddBtn">+ Add Certificate</button>
+            </div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Judul Sertifikat</th>
+                    <th>Penerbit</th>
+                    <th>Tahun</th>
+                    <th>Gambar</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="certTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 5. TECHNOLOGIES -->
+          <div class="admin-view" id="view-tech">
+            <div class="dash-head">
+              <div>
+                <h2>Technologies</h2>
+                <p class="dash-user">Kelola daftar teknologi yang ditampilkan di halaman Home.</p>
+              </div>
+            </div>
+            <div class="table-toolbar">
+              <input type="search" class="toolbar-search" id="techSearch" placeholder="Cari nama technology..." />
+              <select class="toolbar-filter" id="techFilter" aria-label="Urutkan technology">
+                <option value="default">Urutan Default</option>
+                <option value="az">Nama A - Z</option>
+                <option value="za">Nama Z - A</option>
+              </select>
+              <button type="button" class="btn-add" id="techAddBtn">+ Add Technology</button>
+            </div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Nama Technology</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="techTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 6. TOOLS & SOFT SKILLS -->
+          <div class="admin-view" id="view-tool">
+            <div class="dash-head">
+              <div>
+                <h2>Tools &amp; Soft Skills</h2>
+                <p class="dash-user">Kelola daftar tools dan soft skills.</p>
+              </div>
+            </div>
+            <div class="table-toolbar">
+              <input type="search" class="toolbar-search" id="toolSearch" placeholder="Cari nama tool atau soft skill..." />
+              <select class="toolbar-filter" id="toolFilter" aria-label="Filter tipe tool atau soft skill">
+                <option value="all">Semua Tipe</option>
+                <option value="tool">Tool</option>
+                <option value="soft_skill">Soft Skill</option>
+              </select>
+              <button type="button" class="btn-add" id="toolAddBtn">+ Add Item</button>
+            </div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Nama</th>
+                    <th>Tipe</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="toolTbody"></tbody>
+              </table>
             </div>
           </div>
         </div>
       </section>
     </main>
 
+    <!-- MODAL EXPERIENCE -->
+    <dialog class="admin-modal" id="expModal">
+      <div class="modal-inner">
+        <div class="modal-head">
+          <h3 id="expFormTitle">Tambah Experience</h3>
+          <button type="button" class="modal-close" data-close="expModal" aria-label="Tutup">×</button>
+        </div>
+        <form id="expForm">
+          <input type="hidden" id="expId" />
+          <div class="admin-field">
+            <label for="expCat">Kategori</label>
+            <select id="expCat" required>
+              <option value="work">Work</option>
+              <option value="internship">Internship</option>
+              <option value="organisasi">Organisasi</option>
+              <option value="panitia">Panitia</option>
+              <option value="volunteer">Volunteer</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <label for="expTitle">Judul / Posisi</label>
+            <input type="text" id="expTitle" required placeholder="Contoh: Secretary — Student Union" />
+          </div>
+          <div class="admin-field">
+            <label for="expPeriod">Periode / Tahun</label>
+            <input type="text" id="expPeriod" placeholder="Contoh: 2026 atau Jan 2026 - Mei 2026" />
+          </div>
+          <div class="admin-field">
+            <label for="expDesc">Deskripsi</label>
+            <textarea id="expDesc" required placeholder="Jelaskan peran dan tanggung jawab..."></textarea>
+          </div>
+          <div class="admin-field">
+            <label for="expImgInput">Tambah Foto (Link GitHub / URL)</label>
+            <div class="img-add-row">
+              <input type="url" id="expImgInput" placeholder="https://github.com/user/repo/blob/main/foto.jpg" />
+              <button type="button" class="btn-add-img" id="expImgAddBtn">+ Foto</button>
+            </div>
+            <div class="exp-slider" id="expSlider" hidden>
+              <div class="exp-slider-stage">
+                <button type="button" class="slider-nav prev" id="expPrev" aria-label="Foto sebelumnya">‹</button>
+                <img id="expSlideImg" src="" alt="Preview foto experience" />
+                <button type="button" class="slider-nav next" id="expNext" aria-label="Foto berikutnya">›</button>
+              </div>
+              <div class="exp-slider-bar">
+                <span id="expSlideCount">1 / 1</span>
+                <button type="button" class="btn-sm del" id="expSlideDel">Hapus Foto Ini</button>
+              </div>
+            </div>
+          </div>
+          <label class="admin-check">
+            <input type="checkbox" id="expFeat" />
+            Tampilkan di Home (pilihan)
+          </label>
+          <div class="form-btns">
+            <button type="submit" class="admin-submit">Simpan</button>
+            <button type="button" class="btn-cancel" data-close="expModal">Batal</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- MODAL PROJECT -->
+    <dialog class="admin-modal" id="prjModal">
+      <div class="modal-inner">
+        <div class="modal-head">
+          <h3 id="prjFormTitle">Tambah Project</h3>
+          <button type="button" class="modal-close" data-close="prjModal" aria-label="Tutup">×</button>
+        </div>
+        <form id="prjForm">
+          <input type="hidden" id="prjId" />
+          <div class="admin-field">
+            <label for="prjCat">Kategori</label>
+            <select id="prjCat" required>
+              <option value="it">IT</option>
+              <option value="video_editing">Video Editing</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <label for="prjTitle">Judul Project</label>
+            <input type="text" id="prjTitle" required placeholder="Contoh: Zeneat App" />
+          </div>
+          <div class="admin-field">
+            <label for="prjRole">Peran / Role</label>
+            <input type="text" id="prjRole" required placeholder="Contoh: UI/UX Design" />
+          </div>
+          <div class="admin-field">
+            <label for="prjStacks">Tech Stack / Tools (pisahkan koma)</label>
+            <input type="text" id="prjStacks" placeholder="Contoh: Figma, Laravel, MySQL" />
+          </div>
+          <div class="admin-field">
+            <label for="prjImage">Link Gambar (GitHub / URL)</label>
+            <input type="url" id="prjImage" placeholder="https://github.com/user/repo/blob/main/project.png" />
+          </div>
+          <div class="admin-field">
+            <label for="prjUrl">Link Project (Opsional)</label>
+            <input type="url" id="prjUrl" placeholder="https://github.com/... atau https://..." />
+          </div>
+          <div class="admin-field">
+            <label for="prjDesc">Deskripsi</label>
+            <textarea id="prjDesc" required placeholder="Jelaskan project ini..."></textarea>
+          </div>
+          <label class="admin-check">
+            <input type="checkbox" id="prjFeat" />
+            Tampilkan di Home (pilihan)
+          </label>
+          <div class="form-btns">
+            <button type="submit" class="admin-submit">Simpan</button>
+            <button type="button" class="btn-cancel" data-close="prjModal">Batal</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- MODAL CERTIFICATE -->
+    <dialog class="admin-modal" id="certModal">
+      <div class="modal-inner">
+        <div class="modal-head">
+          <h3 id="certFormTitle">Tambah Certificate</h3>
+          <button type="button" class="modal-close" data-close="certModal" aria-label="Tutup">×</button>
+        </div>
+        <form id="certForm">
+          <input type="hidden" id="certId" />
+          <div class="admin-field">
+            <label for="certTitle">Judul Sertifikat</label>
+            <input type="text" id="certTitle" required placeholder="Contoh: UI/UX Design Fundamentals" />
+          </div>
+          <div class="admin-field">
+            <label for="certIssuer">Penerbit</label>
+            <input type="text" id="certIssuer" placeholder="Contoh: Dicoding / Coursera" />
+          </div>
+          <div class="admin-field">
+            <label for="certYear">Tahun</label>
+            <input type="text" id="certYear" placeholder="Contoh: 2026" />
+          </div>
+          <div class="admin-field">
+            <label for="certImage">Link Gambar (GitHub / URL)</label>
+            <input
+              type="url"
+              id="certImage"
+              placeholder="https://github.com/user/repo/blob/main/sertifikat.png"
+            />
+          </div>
+          <div class="form-btns">
+            <button type="submit" class="admin-submit">Simpan</button>
+            <button type="button" class="btn-cancel" data-close="certModal">Batal</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- MODAL TECHNOLOGY -->
+    <dialog class="admin-modal" id="techModal">
+      <div class="modal-inner">
+        <div class="modal-head">
+          <h3>Tambah Technology</h3>
+          <button type="button" class="modal-close" data-close="techModal" aria-label="Tutup">×</button>
+        </div>
+        <form id="techForm">
+          <div class="admin-field">
+            <label for="techName">Nama Technology</label>
+            <input type="text" id="techName" required placeholder="Contoh: React, Docker, Next.js" />
+          </div>
+          <div class="form-btns">
+            <button type="submit" class="admin-submit">Simpan</button>
+            <button type="button" class="btn-cancel" data-close="techModal">Batal</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- MODAL TOOLS & SOFT SKILLS -->
+    <dialog class="admin-modal" id="toolModal">
+      <div class="modal-inner">
+        <div class="modal-head">
+          <h3>Tambah Tool / Soft Skill</h3>
+          <button type="button" class="modal-close" data-close="toolModal" aria-label="Tutup">×</button>
+        </div>
+        <form id="toolForm">
+          <div class="admin-field">
+            <label for="toolType">Tipe</label>
+            <select id="toolType" required>
+              <option value="tool">Tool</option>
+              <option value="soft_skill">Soft Skill</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <label for="toolName">Nama</label>
+            <input type="text" id="toolName" required placeholder="Contoh: Notion atau Public Speaking" />
+          </div>
+          <div class="form-btns">
+            <button type="submit" class="admin-submit">Simpan</button>
+            <button type="button" class="btn-cancel" data-close="toolModal">Batal</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
     <footer>
       <div class="wrap">
-        <div class="soc">
-          <a href="mailto:chelsea.lu.cl@gmail.com">Email</a>
-          <a
-            href="https://www.linkedin.com/in/graciella-chelsea-lu-a551a3350/"
-            target="_blank"
-            rel="noopener"
-            >LinkedIn</a
-          >
-          <a href="https://github.com/Grcllch02" target="_blank" rel="noopener"
-            >GitHub</a
-          >
-          <a href="https://instagram.com/grcll_ch" target="_blank" rel="noopener"
-            >Instagram</a
-          >
-        </div>
-        © 2026 Graciella Chelsea Lu
+        © 2026 Graciella Chelsea Lu — Admin Panel
       </div>
     </footer>
 
